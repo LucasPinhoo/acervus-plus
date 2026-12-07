@@ -1,0 +1,136 @@
+.library-container {
+  max-width: 1100px;
+  margin: 24px auto;
+  padding: 0 16px;
+  font-family: sans-serif;
+}
+
+.library-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #ddd;
+}
+
+.library-header h2 {
+  margin: 0;
+}
+
+.library-nav {
+  display: flex;
+  gap: 16px;
+}
+
+.library-nav a {
+  text-decoration: none;
+  color: #0056b3;
+}
+
+.library-nav a:hover {
+  text-decoration: underline;
+}
+
+.filters-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.search-input {
+  flex: 1 1 240px;
+  padding: 8px 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+.filters-bar select,
+.filters-bar button {
+  padding: 8px 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background: #fff;
+}
+
+.filters-bar button {
+  cursor: pointer;
+  background: #f5f5f5;
+}
+
+.filters-bar button:hover {
+  background: #e9e9e9;
+}
+
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.book-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  padding: 16px;
+  background: #fff;
+}
+
+.category-tag {
+  display: inline-block;
+  font-size: 12px;
+  padding: 3px 8px;
+  background: #eef3f8;
+  color: #2c4a6b;
+  border-radius: 4px;
+  margin-bottom: 8px;
+}
+
+.book-card h3 {
+  margin: 0 0 6px 0;
+  font-size: 17px;
+}
+
+.book-card .author {
+  margin: 0 0 8px 0;
+  color: #444;
+}
+
+.book-card .meta {
+  margin: 0;
+  font-size: 13px;
+  color: #666;
+}
+
+.card-footer {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid #eee;
+}
+
+.pdf-link {
+  display: inline-block;
+  text-decoration: none;
+  color: #fff;
+  background: #0056b3;
+  padding: 6px 12px;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+.pdf-link:hover {
+  background: #004494;
+}
+
+.error-msg {
+  color: red;
+}
+
+.empty-msg {
+  color: #666;
+}
