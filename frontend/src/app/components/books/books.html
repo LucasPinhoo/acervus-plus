@@ -1,28 +1,32 @@
-<div style="margin: 20px;">
-  <h2>Livros</h2>
-
-  <p><a routerLink="/profile">Voltar para o Perfil</a></p>
-  <hr>
+<div class="page-container">
+  <header class="page-header">
+    <h2>Gerenciar Livros</h2>
+    <nav class="page-nav">
+      <a routerLink="/library">Biblioteca Digital</a>
+      <a routerLink="/categories">Categorias</a>
+      <a routerLink="/profile">Meu Perfil</a>
+    </nav>
+  </header>
 
   <h3>Novo Livro</h3>
   <form (ngSubmit)="salvar(fileInput)">
-    <div>
-      <label for="title">Título:</label><br>
+    <div class="form-group">
+      <label for="title">Título</label>
       <input type="text" id="title" name="title" [(ngModel)]="title" required>
     </div>
-    <br>
-    <div>
-      <label for="author">Autor:</label><br>
+
+    <div class="form-group">
+      <label for="author">Autor</label>
       <input type="text" id="author" name="author" [(ngModel)]="author" required>
     </div>
-    <br>
-    <div>
-      <label for="isbn">ISBN (10 ou 13 dígitos):</label><br>
+
+    <div class="form-group">
+      <label for="isbn">ISBN (10 ou 13 dígitos)</label>
       <input type="text" id="isbn" name="isbn" [(ngModel)]="isbn" required>
     </div>
-    <br>
-    <div>
-      <label for="category">Categoria:</label><br>
+
+    <div class="form-group">
+      <label for="category">Categoria</label>
       <select id="category" name="category" [(ngModel)]="categoryId" required>
         <option [ngValue]="null">Selecione uma categoria</option>
         @for (cat of categories; track cat.id) {
@@ -30,35 +34,35 @@
         }
       </select>
     </div>
-    <br>
-    <div>
-      <label for="year">Ano de Publicação (opcional):</label><br>
+
+    <div class="form-group">
+      <label for="year">Ano de Publicação (opcional)</label>
       <input type="number" id="year" name="year" [(ngModel)]="publicationYear">
     </div>
-    <br>
-    <div>
-      <label for="pdf">Arquivo PDF (máx. 50 MB):</label><br>
+
+    <div class="form-group">
+      <label for="pdf">Arquivo PDF (máx. 50 MB)</label>
       <input type="file" id="pdf" #fileInput accept=".pdf" (change)="onFileSelected($event)" required>
     </div>
-    <br>
+
     <button type="submit">Cadastrar Livro</button>
   </form>
 
   @if (message) {
-    <p style="color: green;">{{ message }}</p>
+    <p class="msg-success">{{ message }}</p>
   }
   @if (errorMessage) {
-    <p style="color: red;">{{ errorMessage }}</p>
+    <p class="msg-error">{{ errorMessage }}</p>
   }
 
-  <hr>
+  <hr style="margin: 24px 0;">
 
   <h3>Livros Cadastrados</h3>
 
   @if (books.length === 0) {
     <p>Nenhum livro cadastrado ainda.</p>
   } @else {
-    <table border="1" cellpadding="8" cellspacing="0">
+    <table>
       <thead>
         <tr>
           <th>ID</th>
@@ -86,7 +90,7 @@
               }
             </td>
             <td>
-              <button (click)="deletar(book.id)">Excluir</button>
+              <button type="button" class="btn-danger" (click)="deletar(book.id)">Excluir</button>
             </td>
           </tr>
         }

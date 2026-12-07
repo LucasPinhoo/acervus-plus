@@ -1,53 +1,55 @@
-<div style="margin: 20px;">
+<div class="page-container">
+  <header class="page-header">
     <h2>Meu Perfil</h2>
+    <nav class="page-nav">
+      <a routerLink="/library">Biblioteca Digital</a>
+      <a routerLink="/books">Gerenciar Livros</a>
+      <a routerLink="/categories">Categorias</a>
+    </nav>
+  </header>
 
-    @if (user) {
+  @if (user) {
     <div>
-        <p><strong>Usuário:</strong> {{ user.username }}</p>
-        <p><strong>Perfil (Papel):</strong> {{ user.role }}</p>
-        <p><strong>Status da Conta:</strong> {{ user.is_active ? 'Ativa' : 'Inativa' }}</p>
+      <p><strong>Usuário:</strong> {{ user.username }}</p>
+      <p><strong>Perfil (Papel):</strong> {{ user.role }}</p>
+      <p><strong>Status da Conta:</strong> {{ user.is_active ? 'Ativa' : 'Inativa' }}</p>
     </div>
 
     <hr>
 
     <h3>Editar Informações</h3>
     <form (ngSubmit)="onSalvar()">
-        <div>
-            <label for="email">E-mail:</label><br>
-            <input type="email" id="email" name="email" [(ngModel)]="user.email" required>
-        </div>
-        <br>
-        <div>
-            <label for="first_name">Nome:</label><br>
-            <input type="text" id="first_name" name="first_name" [(ngModel)]="user.first_name">
-        </div>
-        <br>
-        <div>
-            <label for="last_name">Sobrenome:</label><br>
-            <input type="text" id="last_name" name="last_name" [(ngModel)]="user.last_name">
-        </div>
-        <br>
-        <button type="submit">Salvar Alterações</button>
+      <div class="form-group">
+        <label for="email">E-mail</label>
+        <input type="email" id="email" name="email" [(ngModel)]="user.email" required>
+      </div>
+
+      <div class="form-group">
+        <label for="first_name">Nome</label>
+        <input type="text" id="first_name" name="first_name" [(ngModel)]="user.first_name">
+      </div>
+
+      <div class="form-group">
+        <label for="last_name">Sobrenome</label>
+        <input type="text" id="last_name" name="last_name" [(ngModel)]="user.last_name">
+      </div>
+
+      <button type="submit">Salvar Alterações</button>
+      <button type="button" class="btn-secondary" (click)="onLogout()" style="margin-left: 8px;">Sair da Conta</button>
     </form>
 
-    <br>
-    <p><a routerLink="/library"><strong>Acessar Biblioteca Digital</strong></a></p>
-    <p><a routerLink="/categories"><strong>Gerenciar Categorias Literárias</strong></a></p>
-    <p><a routerLink="/books"><strong>Gerenciar Livros (Upload PDF)</strong></a></p>
-    <button (click)="onLogout()">Sair da Conta (Logout)</button>
-
-    <hr style="margin-top: 30px;">
+    <hr style="margin-top: 24px;">
     <h4>Zona de Perigo</h4>
-    <button (click)="onInativar()" style="color: red;">Inativar Minha Conta</button>
-    } @else {
+    <button type="button" class="btn-danger" (click)="onInativar()">Inativar Minha Conta</button>
+  } @else {
     <p>Carregando perfil...</p>
-    }
+  }
 
-    @if (message) {
-    <p style="color: green;">{{ message }}</p>
-    }
+  @if (message) {
+    <p class="msg-success">{{ message }}</p>
+  }
 
-    @if (errorMessage) {
-    <p style="color: red;">{{ errorMessage }}</p>
-    }
+  @if (errorMessage) {
+    <p class="msg-error">{{ errorMessage }}</p>
+  }
 </div>

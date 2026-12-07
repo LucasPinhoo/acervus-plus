@@ -1,28 +1,28 @@
-<div style="margin: 20px;">
-    <h2>Cadastro de Usuário</h2>
+<div class="auth-container">
+  <h2>Cadastro de Usuário</h2>
 
-    <form (ngSubmit)="onSubmit()">
-        <div>
-            <label for="username">Nome de Usuário:</label><br>
-            <input type="text" id="username" name="username" [(ngModel)]="userData.username" required>
-        </div>
-        <br>
-        <div>
-            <label for="email">E-mail:</label><br>
-            <input type="email" id="email" name="email" [(ngModel)]="userData.email" required>
-        </div>
-        <br>
-        <div>
-            <label for="password">Senha:</label><br>
-            <input type="password" id="password" name="password" [(ngModel)]="userData.password" required>
-        </div>
-        <br>
-        <button type="submit">Cadastrar</button>
-    </form>
+  <form (ngSubmit)="onSubmit()">
+    <div class="form-group">
+      <label for="username">Nome de Usuário</label>
+      <input type="text" id="username" name="username" [(ngModel)]="userData.username" required>
+    </div>
 
-    @if (errorMessage) {
-    <p style="color: red;">{{ errorMessage }}</p>
-    }
+    <div class="form-group">
+      <label for="email">E-mail</label>
+      <input type="email" id="email" name="email" [(ngModel)]="userData.email" required>
+    </div>
 
-    <p>Já tem uma conta? <a routerLink="/login">Faça Login</a></p>
+    <div class="form-group">
+      <label for="password">Senha</label>
+      <input type="password" id="password" name="password" [(ngModel)]="userData.password" required>
+    </div>
+
+    <button type="submit">Cadastrar</button>
+  </form>
+
+  @if (errorMessage) {
+    <p class="msg-error">{{ errorMessage }}</p>
+  }
+
+  <p>Já tem uma conta? <a routerLink="/login">Faça Login</a></p>
 </div>
