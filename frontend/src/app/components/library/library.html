@@ -2,6 +2,7 @@
   <header class="library-header">
     <h2>Biblioteca Digital</h2>
     <nav class="library-nav">
+      <a routerLink="/favorites">Meus Favoritos</a>
       <a routerLink="/profile">Meu Perfil</a>
       <a routerLink="/books">Gerenciar Livros</a>
       <a routerLink="/categories">Categorias</a>
@@ -72,6 +73,9 @@
         <button type="button" (click)="lerOnline(book)">Ler Online</button>
         <button type="button" class="btn-secondary" (click)="baixarPdf(book)">Baixar PDF</button>
         }
+        <button type="button" class="btn-secondary" (click)="alternarFavorito(book)">
+          {{ getFavoriteId(book.id) ? 'Remover Favorito' : 'Favoritar' }}
+        </button>
       </div>
     </article>
     }

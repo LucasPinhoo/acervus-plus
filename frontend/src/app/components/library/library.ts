@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { BookService, Book } from '../../services/book';
 import { CategoryService, Category } from '../../services/category';
+import { FavoriteService, Favorite } from '../../services/favorite';
 
 @Component({
   selector: 'app-library',
@@ -14,6 +15,7 @@ import { CategoryService, Category } from '../../services/category';
 export class Library implements OnInit {
   books: Book[] = [];
   categories: Category[] = [];
+  favorites: Favorite[] = [];
   authors: string[] = [];
   years: number[] = [];
 
@@ -30,6 +32,7 @@ export class Library implements OnInit {
   constructor(
     private bookService: BookService,
     private categoryService: CategoryService,
+    private favoriteService: FavoriteService,
     private sanitizer: DomSanitizer,
     private cdr: ChangeDetectorRef
   ) {}
@@ -62,6 +65,38 @@ export class Library implements OnInit {
         this.cdr.detectChanges();
       }
     });
+
+    this.carregarFavoritos();
+  }
+
+  carregarFavoritos(): void {
+    this.favoriteService.getFavorites().subscribe({
+      next: (data) => {
+        this.favorites = data;
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  getFavoriteId(bookId: number | undefined): number | null {
+    if (!bookId) return null;
+    const found = this.favorites.find(f => f.book === bookId);
+    return found ? found.id : null;
+  }
+
+  alternarFavorito(book: Book): void {
+    if (!book.id) return;
+    const favId = this.getFavoriteId(book.id);
+
+    if (favId) {
+      this.favoriteService.removeFavorite(favId).subscribe({
+        next: () => this.carregarFavoritos()
+      });
+    } else {
+      this.favoriteService.addFavorite(book.id).subscribe({
+        next: () => this.carregarFavoritos()
+      });
+    }
   }
 
   get filteredBooks(): Book[] {

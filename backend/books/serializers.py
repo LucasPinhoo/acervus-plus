@@ -1,6 +1,6 @@
 import re
 from rest_framework import serializers
-from .models import Category, Book
+from .models import Category, Book, Favorite
 
 class CategorySerializer(serializers.ModelSerializer):
     class Meta:
@@ -40,4 +40,26 @@ class BookSerializer(serializers.ModelSerializer):
         if value.size > max_size:
             raise serializers.ValidationError("O arquivo PDF não pode ultrapassar 50 MB.")
 
+        return value
+
+
+class FavoriteSerializer(serializers.ModelSerializer):
+    book_title = serializers.CharField(source='book.title', read_only=True)
+    book_author = serializers.CharField(source='book.author', read_only=True)
+    book_isbn = serializers.CharField(source='book.isbn', read_only=True)
+    book_category = serializers.CharField(source='book.category.name', read_only=True)
+    book_year = serializers.IntegerField(source='book.publication_year', read_only=True)
+
+    class Meta:
+        model = Favorite
+        fields = [
+            'id', 'book', 'book_title', 'book_author',
+            'book_isbn', 'book_category', 'book_year', 'created_at'
+        ]
+        read_only_fields = ['created_at']
+
+    def validate_book(self, value):
+        user = self.context['request'].user
+        if Favorite.objects.filter(user=user, book=value).exists():
+            raise serializers.ValidationError("Este livro já está nos seus favoritos.")
         return value

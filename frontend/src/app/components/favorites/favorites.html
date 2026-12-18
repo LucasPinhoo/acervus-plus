@@ -1,0 +1,49 @@
+<div class="page-container">
+  <header class="page-header">
+    <h2>Meus Favoritos (Lista de Leitura)</h2>
+    <nav class="page-nav">
+      <a routerLink="/library">Biblioteca Digital</a>
+      <a routerLink="/books">Gerenciar Livros</a>
+      <a routerLink="/profile">Meu Perfil</a>
+    </nav>
+  </header>
+
+  @if (message) {
+    <p class="msg-success">{{ message }}</p>
+  }
+  @if (errorMessage) {
+    <p class="msg-error">{{ errorMessage }}</p>
+  }
+
+  @if (favorites.length === 0) {
+    <p>Sua lista de leitura está vazia. Acesse a <a routerLink="/library">Biblioteca Digital</a> para adicionar livros.</p>
+  } @else {
+    <table>
+      <thead>
+        <tr>
+          <th>Título</th>
+          <th>Autor</th>
+          <th>Categoria</th>
+          <th>Ano</th>
+          <th>ISBN</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (fav of favorites; track fav.id) {
+          <tr>
+            <td><strong>{{ fav.book_title }}</strong></td>
+            <td>{{ fav.book_author }}</td>
+            <td>{{ fav.book_category }}</td>
+            <td>{{ fav.book_year || '-' }}</td>
+            <td>{{ fav.book_isbn }}</td>
+            <td>
+              <button type="button" class="btn-secondary" (click)="baixarPdf(fav.book, fav.book_title)">Baixar PDF</button>
+              <button type="button" class="btn-danger" (click)="remover(fav.id)" style="margin-left: 6px;">Remover</button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</div>
