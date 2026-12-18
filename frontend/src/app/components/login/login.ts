@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectorRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Auth } from '../../services/auth';
@@ -15,17 +15,23 @@ export class Login {
     password: ''
   };
   errorMessage = '';
-  constructor(private authService: Auth, private router: Router) { }
+
+  constructor(
+    private authService: Auth,
+    private router: Router,
+    private cdr: ChangeDetectorRef
+  ) { }
+
   onSubmit(): void {
     this.errorMessage = '';
     this.authService.login(this.credentials).subscribe({
       next: () => {
         alert('Login realizado com sucesso!');
         this.router.navigate(['/profile']);
-
       },
-      error: (err) => {
-        this.errorMessage = 'Usuário ou senha incorretos.';
+      error: () => {
+        this.errorMessage = 'E-mail/usuário ou senha incorretos.';
+        this.cdr.detectChanges();
       }
     });
   }

@@ -36,6 +36,13 @@ class AuthenticationTests(APITestCase):
         self.assertEqual(login_res.status_code, status.HTTP_200_OK)
         self.assertIn('access', login_res.data)
 
+        email_login_res = self.client.post(self.login_url, {
+            'username': 'teste@exemplo.com',
+            'password': 'Password123!'
+        }, format='json')
+        self.assertEqual(email_login_res.status_code, status.HTTP_200_OK)
+        self.assertIn('access', email_login_res.data)
+
     def test_profile_requires_authentication(self):
         res = self.client.get(self.profile_url)
         self.assertEqual(res.status_code, status.HTTP_401_UNAUTHORIZED)

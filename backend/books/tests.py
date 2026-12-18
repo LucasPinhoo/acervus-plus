@@ -86,3 +86,16 @@ class BooksAndFavoritesTests(APITestCase):
             'pdf_file': pdf
         }, format='multipart')
         self.assertEqual(res.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_cannot_delete_category_with_books(self):
+        pdf = SimpleUploadedFile('cat.pdf', b'%PDF-1.4 content', content_type='application/pdf')
+        Book.objects.create(
+            title='Livro Vinculado',
+            author='Autor',
+            isbn='9788535902775',
+            category=self.category,
+            pdf_file=pdf,
+            uploaded_by=self.user
+        )
+        res = self.client.delete(f'/api/categories/{self.category.id}/')
+        self.assertEqual(res.status_code, status.HTTP_400_BAD_REQUEST)

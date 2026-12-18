@@ -8,7 +8,7 @@
     </nav>
   </header>
 
-  <h3>Novo Livro</h3>
+  <h3>{{ isEditing ? 'Editar Livro' : 'Novo Livro' }}</h3>
   <form (ngSubmit)="salvar(fileInput)">
     <div class="form-group">
       <label for="title">Título</label>
@@ -51,11 +51,14 @@
     </div>
 
     <div class="form-group">
-      <label for="pdf">Arquivo PDF (máx. 50 MB)</label>
-      <input type="file" id="pdf" #fileInput accept=".pdf" (change)="onFileSelected($event)" required>
+      <label for="pdf">Arquivo PDF (máx. 50 MB){{ isEditing ? ' - opcional na edição' : '' }}</label>
+      <input type="file" id="pdf" #fileInput accept=".pdf" (change)="onFileSelected($event)" [required]="!isEditing">
     </div>
 
-    <button type="submit">Cadastrar Livro</button>
+    <button type="submit">{{ isEditing ? 'Atualizar Livro' : 'Cadastrar Livro' }}</button>
+    @if (isEditing) {
+      <button type="button" class="btn-secondary" (click)="cancelarEdicao(fileInput)" style="margin-left: 8px;">Cancelar</button>
+    }
   </form>
 
   @if (message) {
@@ -102,7 +105,8 @@
               }
             </td>
             <td>
-              <button type="button" class="btn-danger" (click)="deletar(book.id)">Excluir</button>
+              <button type="button" class="btn-secondary" (click)="iniciarEdicao(book)">Editar</button>
+              <button type="button" class="btn-danger" (click)="deletar(book.id)" style="margin-left: 6px;">Excluir</button>
             </td>
           </tr>
         }

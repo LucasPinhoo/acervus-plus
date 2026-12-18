@@ -100,8 +100,8 @@ export class Categories implements OnInit {
           this.message = 'Categoria excluída com sucesso!';
           this.carregarCategorias();
         },
-        error: () => {
-          this.errorMessage = 'Erro ao excluir categoria.';
+        error: (err) => {
+          this.errorMessage = err.error?.detail || 'Erro ao excluir categoria.';
           this.cdr.detectChanges();
         }
       });

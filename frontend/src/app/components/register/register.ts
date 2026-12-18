@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectorRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Auth } from '../../services/auth';
@@ -12,13 +12,19 @@ import { Auth } from '../../services/auth';
 export class Register {
   userData = {
     username: '',
+    first_name: '',
+    last_name: '',
     email: '',
     matricula: '',
     password: ''
   };
   errorMessage = '';
 
-  constructor(private authService: Auth, private router: Router) { }
+  constructor(
+    private authService: Auth,
+    private router: Router,
+    private cdr: ChangeDetectorRef
+  ) { }
 
   onSubmit(): void {
     this.errorMessage = '';
@@ -37,6 +43,7 @@ export class Register {
         } else {
           this.errorMessage = 'Erro ao cadastrar. Verifique os dados digitados.';
         }
+        this.cdr.detectChanges();
       }
     });
   }

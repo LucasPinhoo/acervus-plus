@@ -1,7 +1,19 @@
 import re
 from django.contrib.auth.models import User
 from rest_framework import serializers
+from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from .models import UserProfile
+
+
+class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
+    def validate(self, attrs):
+        identifier = attrs.get(self.username_field, '')
+        if '@' in identifier:
+            user = User.objects.filter(email=identifier).first()
+            if user:
+                attrs[self.username_field] = user.username
+        return super().validate(attrs)
+
 
 class RegisterSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True)
@@ -9,7 +21,7 @@ class RegisterSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
-        fields = ('username', 'email', 'password', 'matricula')
+        fields = ('username', 'email', 'first_name', 'last_name', 'password', 'matricula')
 
     def validate_email(self, value):
         if value and User.objects.filter(email=value).exists():
@@ -41,6 +53,8 @@ class RegisterSerializer(serializers.ModelSerializer):
         user = User.objects.create_user(
             username=validated_data['username'],
             email=validated_data.get('email', ''),
+            first_name=validated_data.get('first_name', ''),
+            last_name=validated_data.get('last_name', ''),
             password=validated_data['password']
         )
         if matricula:

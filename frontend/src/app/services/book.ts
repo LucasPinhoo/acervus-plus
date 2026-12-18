@@ -39,6 +39,10 @@ export class BookService {
     return this.http.post<Book>(this.apiUrl, formData, { headers: this.getAuthHeaders() });
   }
 
+  updateBook(id: number, formData: FormData): Observable<Book> {
+    return this.http.patch<Book>(`${this.apiUrl}${id}/`, formData, { headers: this.getAuthHeaders() });
+  }
+
   deleteBook(id: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}${id}/`, { headers: this.getAuthHeaders() });
   }

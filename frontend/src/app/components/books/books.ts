@@ -23,6 +23,9 @@ export class Books implements OnInit {
   publicationYear: number | null = null;
   selectedFile: File | null = null;
 
+  isEditing = false;
+  editingId: number | null = null;
+
   message = '';
   errorMessage = '';
 
@@ -66,6 +69,37 @@ export class Books implements OnInit {
     }
   }
 
+  iniciarEdicao(book: Book): void {
+    this.isEditing = true;
+    this.editingId = book.id ?? null;
+    this.title = book.title;
+    this.author = book.author;
+    this.publisher = book.publisher || '';
+    this.synopsis = book.synopsis || '';
+    this.isbn = book.isbn;
+    this.categoryId = book.category;
+    this.publicationYear = book.publication_year ?? null;
+    this.selectedFile = null;
+    this.message = '';
+    this.errorMessage = '';
+  }
+
+  cancelarEdicao(fileInput?: HTMLInputElement): void {
+    this.isEditing = false;
+    this.editingId = null;
+    this.title = '';
+    this.author = '';
+    this.publisher = '';
+    this.synopsis = '';
+    this.isbn = '';
+    this.categoryId = null;
+    this.publicationYear = null;
+    this.selectedFile = null;
+    if (fileInput) {
+      fileInput.value = '';
+    }
+  }
+
   salvar(fileInput: HTMLInputElement): void {
     this.message = '';
     this.errorMessage = '';
@@ -75,67 +109,72 @@ export class Books implements OnInit {
       return;
     }
 
-    if (!this.selectedFile) {
+    if (!this.isEditing && !this.selectedFile) {
       this.errorMessage = 'Selecione um arquivo PDF.';
       return;
     }
 
-    if (!this.selectedFile.name.toLowerCase().endsWith('.pdf')) {
-      this.errorMessage = 'O arquivo deve ser um PDF.';
-      return;
-    }
+    if (this.selectedFile) {
+      if (!this.selectedFile.name.toLowerCase().endsWith('.pdf')) {
+        this.errorMessage = 'O arquivo deve ser um PDF.';
+        return;
+      }
 
-    const maxSize = 50 * 1024 * 1024;
-    if (this.selectedFile.size > maxSize) {
-      this.errorMessage = 'O arquivo PDF não pode ultrapassar 50 MB.';
-      return;
+      const maxSize = 50 * 1024 * 1024;
+      if (this.selectedFile.size > maxSize) {
+        this.errorMessage = 'O arquivo PDF não pode ultrapassar 50 MB.';
+        return;
+      }
     }
 
     const formData = new FormData();
     formData.append('title', this.title);
     formData.append('author', this.author);
-    if (this.publisher.trim()) {
-      formData.append('publisher', this.publisher);
-    }
-    if (this.synopsis.trim()) {
-      formData.append('synopsis', this.synopsis);
-    }
+    formData.append('publisher', this.publisher);
+    formData.append('synopsis', this.synopsis);
     formData.append('isbn', this.isbn);
     formData.append('category', String(this.categoryId));
     if (this.publicationYear) {
       formData.append('publication_year', String(this.publicationYear));
     }
-    formData.append('pdf_file', this.selectedFile);
+    if (this.selectedFile) {
+      formData.append('pdf_file', this.selectedFile);
+    }
 
-    this.bookService.createBook(formData).subscribe({
-      next: () => {
-        this.message = 'Livro cadastrado com sucesso!';
-        this.title = '';
-        this.author = '';
-        this.publisher = '';
-        this.synopsis = '';
-        this.isbn = '';
-        this.categoryId = null;
-        this.publicationYear = null;
-        this.selectedFile = null;
-        fileInput.value = '';
-        this.carregarLivros();
-      },
-      error: (err) => {
-        if (err.status === 403) {
-          this.errorMessage = 'Apenas professores e administradores podem cadastrar livros.';
-        } else if (err.error?.isbn) {
-          this.errorMessage = err.error.isbn[0];
-        } else if (err.error?.pdf_file) {
-          this.errorMessage = err.error.pdf_file[0];
-        } else if (err.error?.non_field_errors) {
-          this.errorMessage = err.error.non_field_errors[0];
-        } else {
-          this.errorMessage = 'Erro ao cadastrar livro. Verifique os dados.';
-        }
-        this.cdr.detectChanges();
-      }
-    });
+    if (this.isEditing && this.editingId) {
+      this.bookService.updateBook(this.editingId, formData).subscribe({
+        next: () => {
+          this.message = 'Livro atualizado com sucesso!';
+          this.cancelarEdicao(fileInput);
+          this.carregarLivros();
+        },
+        error: (err) => this.tratarErro(err)
+      });
+    } else {
+      this.bookService.createBook(formData).subscribe({
+        next: () => {
+          this.message = 'Livro cadastrado com sucesso!';
+          this.cancelarEdicao(fileInput);
+          this.carregarLivros();
+        },
+        error: (err) => this.tratarErro(err)
+      });
+    }
+  }
+
+  private tratarErro(err: any): void {
+    if (err.status === 403) {
+      this.errorMessage = 'Apenas professores e administradores podem alterar livros.';
+    } else if (err.error?.isbn) {
+      this.errorMessage = err.error.isbn[0];
+    } else if (err.error?.pdf_file) {
+      this.errorMessage = err.error.pdf_file[0];
+    } else if (err.error?.non_field_errors) {
+      this.errorMessage = err.error.non_field_errors[0];
+    } else {
+      this.errorMessage = 'Erro ao salvar livro. Verifique os dados.';
+    }
+    this.cdr.detectChanges();
   }
 
   deletar(id: number | undefined): void {
@@ -146,8 +185,10 @@ export class Books implements OnInit {
           this.message = 'Livro excluído com sucesso!';
           this.carregarLivros();
         },
-        error: () => {
-          this.errorMessage = 'Erro ao excluir livro.';
+        error: (err) => {
+          this.errorMessage = err.status === 403
+            ? 'Apenas professores e administradores podem excluir livros.'
+            : 'Erro ao excluir livro.';
           this.cdr.detectChanges();
         }
       });

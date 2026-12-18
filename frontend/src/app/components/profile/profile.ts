@@ -32,6 +32,7 @@ export class Profile implements OnInit {
       },
       error: () => {
         this.errorMessage = 'Erro ao carregar dados do perfil.';
+        this.cdr.detectChanges();
       }
     });
   }
@@ -47,9 +48,11 @@ export class Profile implements OnInit {
     }).subscribe({
       next: () => {
         this.message = 'Dados atualizados com sucesso!';
+        this.cdr.detectChanges();
       },
       error: () => {
         this.errorMessage = 'Erro ao atualizar dados.';
+        this.cdr.detectChanges();
       }
     });
   }
@@ -64,6 +67,7 @@ export class Profile implements OnInit {
         },
         error: () => {
           this.errorMessage = 'Erro ao inativar conta.';
+          this.cdr.detectChanges();
         }
       });
     }

@@ -1,9 +1,11 @@
 import os
+from django.db.models.deletion import ProtectedError
 from django.http import FileResponse
-from rest_framework import viewsets
+from rest_framework import viewsets, status
 from rest_framework.decorators import action
 from rest_framework.permissions import BasePermission, IsAuthenticated, SAFE_METHODS
 from rest_framework.parsers import MultiPartParser, FormParser
+from rest_framework.response import Response
 from .models import Category, Book, Favorite
 from .serializers import CategorySerializer, BookSerializer, FavoriteSerializer
 
@@ -23,6 +25,15 @@ class CategoryViewSet(viewsets.ModelViewSet):
     queryset = Category.objects.all()
     serializer_class = CategorySerializer
     permission_classes = [IsAuthenticated]
+
+    def destroy(self, request, *args, **kwargs):
+        try:
+            return super().destroy(request, *args, **kwargs)
+        except ProtectedError:
+            return Response(
+                {'detail': 'Não é possível excluir uma categoria que possui livros vinculados.'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
 
 
 class BookViewSet(viewsets.ModelViewSet):
