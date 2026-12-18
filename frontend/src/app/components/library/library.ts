@@ -1,6 +1,7 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { BookService, Book } from '../../services/book';
 import { CategoryService, Category } from '../../services/category';
 
@@ -22,10 +23,14 @@ export class Library implements OnInit {
   selectedYear = '';
 
   errorMessage = '';
+  pdfViewerUrl: SafeResourceUrl | null = null;
+  rawPdfUrl: string | null = null;
+  readingBookTitle = '';
 
   constructor(
     private bookService: BookService,
     private categoryService: CategoryService,
+    private sanitizer: DomSanitizer,
     private cdr: ChangeDetectorRef
   ) {}
 
@@ -81,5 +86,49 @@ export class Library implements OnInit {
     this.selectedAuthor = '';
     this.selectedCategory = '';
     this.selectedYear = '';
+  }
+
+  lerOnline(book: Book): void {
+    if (!book.id) return;
+    this.fecharLeitor();
+    this.bookService.readBook(book.id).subscribe({
+      next: (blob) => {
+        this.rawPdfUrl = URL.createObjectURL(blob);
+        this.pdfViewerUrl = this.sanitizer.bypassSecurityTrustResourceUrl(this.rawPdfUrl);
+        this.readingBookTitle = book.title;
+        this.cdr.detectChanges();
+      },
+      error: () => {
+        this.errorMessage = 'Erro ao abrir o PDF.';
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  fecharLeitor(): void {
+    if (this.rawPdfUrl) {
+      URL.revokeObjectURL(this.rawPdfUrl);
+      this.rawPdfUrl = null;
+    }
+    this.pdfViewerUrl = null;
+    this.readingBookTitle = '';
+  }
+
+  baixarPdf(book: Book): void {
+    if (!book.id) return;
+    this.bookService.downloadBook(book.id).subscribe({
+      next: (blob) => {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${book.title}.pdf`;
+        a.click();
+        URL.revokeObjectURL(url);
+      },
+      error: () => {
+        this.errorMessage = 'Erro ao baixar o PDF.';
+        this.cdr.detectChanges();
+      }
+    });
   }
 }

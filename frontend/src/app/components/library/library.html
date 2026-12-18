@@ -9,31 +9,27 @@
   </header>
 
   <section class="filters-bar">
-    <input
-      type="text"
-      class="search-input"
-      placeholder="Pesquisar por título, autor ou ISBN..."
-      [(ngModel)]="searchTerm"
-    >
+    <input type="text" class="search-input" placeholder="Pesquisar por título, autor ou ISBN..."
+      [(ngModel)]="searchTerm">
 
     <select [(ngModel)]="selectedAuthor">
       <option value="">Todos os autores</option>
       @for (author of authors; track author) {
-        <option [value]="author">{{ author }}</option>
+      <option [value]="author">{{ author }}</option>
       }
     </select>
 
     <select [(ngModel)]="selectedCategory">
       <option value="">Todos os gêneros</option>
       @for (cat of categories; track cat.id) {
-        <option [value]="cat.id">{{ cat.name }}</option>
+      <option [value]="cat.id">{{ cat.name }}</option>
       }
     </select>
 
     <select [(ngModel)]="selectedYear">
       <option value="">Todos os anos</option>
       @for (year of years; track year) {
-        <option [value]="year">{{ year }}</option>
+      <option [value]="year">{{ year }}</option>
       }
     </select>
 
@@ -41,33 +37,44 @@
   </section>
 
   @if (errorMessage) {
-    <p class="error-msg">{{ errorMessage }}</p>
+  <p class="error-msg">{{ errorMessage }}</p>
+  }
+
+  @if (pdfViewerUrl) {
+  <section class="pdf-viewer-box">
+    <div class="pdf-viewer-header">
+      <strong>Lendo: {{ readingBookTitle }}</strong>
+      <button type="button" class="btn-secondary" (click)="fecharLeitor()">Fechar Leitor</button>
+    </div>
+    <iframe [src]="pdfViewerUrl" class="pdf-iframe"></iframe>
+  </section>
   }
 
   @if (filteredBooks.length === 0) {
-    <p class="empty-msg">Nenhuma obra encontrada.</p>
+  <p class="empty-msg">Nenhuma obra encontrada.</p>
   } @else {
-    <section class="cards-grid">
-      @for (book of filteredBooks; track book.id) {
-        <article class="book-card">
-          <div class="card-body">
-            <span class="category-tag">{{ book.category_name || 'Sem categoria' }}</span>
-            <h3>{{ book.title }}</h3>
-            <p class="author">{{ book.author }}</p>
-            <p class="meta">
-              @if (book.publication_year) {
-                <span>Ano: {{ book.publication_year }}</span> ·
-              }
-              <span>ISBN: {{ book.isbn }}</span>
-            </p>
-          </div>
-          <div class="card-footer">
-            @if (book.pdf_file) {
-              <a [href]="book.pdf_file" target="_blank" class="pdf-link">Ler PDF</a>
-            }
-          </div>
-        </article>
-      }
-    </section>
+  <section class="cards-grid">
+    @for (book of filteredBooks; track book.id) {
+    <article class="book-card">
+      <div class="card-body">
+        <span class="category-tag">{{ book.category_name || 'Sem categoria' }}</span>
+        <h3>{{ book.title }}</h3>
+        <p class="author">{{ book.author }}</p>
+        <p class="meta">
+          @if (book.publication_year) {
+          <span>Ano: {{ book.publication_year }}</span> ·
+          }
+          <span>ISBN: {{ book.isbn }}</span>
+        </p>
+      </div>
+      <div class="card-footer">
+        @if (book.pdf_file) {
+        <button type="button" (click)="lerOnline(book)">Ler Online</button>
+        <button type="button" class="btn-secondary" (click)="baixarPdf(book)">Baixar PDF</button>
+        }
+      </div>
+    </article>
+    }
+  </section>
   }
 </div>

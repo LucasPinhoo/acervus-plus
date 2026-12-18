@@ -1,4 +1,7 @@
+import os
+from django.http import FileResponse
 from rest_framework import viewsets
+from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.parsers import MultiPartParser, FormParser
 from .models import Category, Book
@@ -18,3 +21,17 @@ class BookViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         serializer.save(uploaded_by=self.request.user)
+
+    @action(detail=True, methods=['get'])
+    def read(self, request, pk=None):
+        book = self.get_object()
+        filename = os.path.basename(book.pdf_file.name)
+        response = FileResponse(book.pdf_file.open('rb'), content_type='application/pdf')
+        response['Content-Disposition'] = f'inline; filename="{filename}"'
+        return response
+
+    @action(detail=True, methods=['get'])
+    def download(self, request, pk=None):
+        book = self.get_object()
+        filename = os.path.basename(book.pdf_file.name)
+        return FileResponse(book.pdf_file.open('rb'), as_attachment=True, filename=filename)

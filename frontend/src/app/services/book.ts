@@ -40,4 +40,18 @@ export class BookService {
   deleteBook(id: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}${id}/`, { headers: this.getAuthHeaders() });
   }
+
+  readBook(id: number): Observable<Blob> {
+    return this.http.get(`${this.apiUrl}${id}/read/`, {
+      headers: this.getAuthHeaders(),
+      responseType: 'blob'
+    });
+  }
+
+  downloadBook(id: number): Observable<Blob> {
+    return this.http.get(`${this.apiUrl}${id}/download/`, {
+      headers: this.getAuthHeaders(),
+      responseType: 'blob'
+    });
+  }
 }
