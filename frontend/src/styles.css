@@ -136,3 +136,21 @@ th {
   color: #c9302c;
   margin-top: 10px;
 }
+
+@media (max-width: 600px) {
+  .auth-container {
+    margin: 24px 12px;
+    padding: 16px;
+  }
+
+  .page-container {
+    margin: 12px;
+    padding: 16px;
+  }
+
+  table {
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+}
