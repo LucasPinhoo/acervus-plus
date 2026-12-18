@@ -13,10 +13,13 @@ export class Register {
   userData = {
     username: '',
     email: '',
+    matricula: '',
     password: ''
   };
   errorMessage = '';
+
   constructor(private authService: Auth, private router: Router) { }
+
   onSubmit(): void {
     this.errorMessage = '';
     this.authService.register(this.userData).subscribe({
@@ -25,7 +28,15 @@ export class Register {
         this.router.navigate(['/login']);
       },
       error: (err) => {
-        this.errorMessage = 'Erro ao cadastrar. Verifique os dados digitados.';
+        if (err.error?.password) {
+          this.errorMessage = err.error.password[0];
+        } else if (err.error?.email) {
+          this.errorMessage = err.error.email[0];
+        } else if (err.error?.matricula) {
+          this.errorMessage = err.error.matricula[0];
+        } else {
+          this.errorMessage = 'Erro ao cadastrar. Verifique os dados digitados.';
+        }
       }
     });
   }

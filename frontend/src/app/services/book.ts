@@ -6,6 +6,8 @@ export interface Book {
   id?: number;
   title: string;
   author: string;
+  publisher?: string;
+  synopsis?: string;
   isbn: string;
   category: number;
   category_name?: string;

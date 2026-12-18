@@ -21,6 +21,16 @@
     </div>
 
     <div class="form-group">
+      <label for="publisher">Editora (opcional)</label>
+      <input type="text" id="publisher" name="publisher" [(ngModel)]="publisher">
+    </div>
+
+    <div class="form-group">
+      <label for="synopsis">Sinopse (opcional)</label>
+      <textarea id="synopsis" name="synopsis" [(ngModel)]="synopsis" rows="3"></textarea>
+    </div>
+
+    <div class="form-group">
       <label for="isbn">ISBN (10 ou 13 dígitos)</label>
       <input type="text" id="isbn" name="isbn" [(ngModel)]="isbn" required>
     </div>
@@ -68,6 +78,7 @@
           <th>ID</th>
           <th>Título</th>
           <th>Autor</th>
+          <th>Editora</th>
           <th>ISBN</th>
           <th>Categoria</th>
           <th>Ano</th>
@@ -81,6 +92,7 @@
             <td>{{ book.id }}</td>
             <td><strong>{{ book.title }}</strong></td>
             <td>{{ book.author }}</td>
+            <td>{{ book.publisher || '-' }}</td>
             <td>{{ book.isbn }}</td>
             <td>{{ book.category_name }}</td>
             <td>{{ book.publication_year || '-' }}</td>

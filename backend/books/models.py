@@ -18,6 +18,8 @@ class Category(models.Model):
 class Book(models.Model):
     title = models.CharField(max_length=200, verbose_name="Título")
     author = models.CharField(max_length=150, verbose_name="Autor")
+    publisher = models.CharField(max_length=150, blank=True, null=True, verbose_name="Editora")
+    synopsis = models.TextField(blank=True, null=True, verbose_name="Sinopse")
     isbn = models.CharField(max_length=17, unique=True, verbose_name="ISBN")
     category = models.ForeignKey(
         Category,

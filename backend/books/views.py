@@ -2,10 +2,22 @@ import os
 from django.http import FileResponse
 from rest_framework import viewsets
 from rest_framework.decorators import action
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import BasePermission, IsAuthenticated, SAFE_METHODS
 from rest_framework.parsers import MultiPartParser, FormParser
 from .models import Category, Book, Favorite
 from .serializers import CategorySerializer, BookSerializer, FavoriteSerializer
+
+
+class IsProfessorOrAdminOrReadOnly(BasePermission):
+    def has_permission(self, request, view):
+        if not request.user or not request.user.is_authenticated:
+            return False
+        if request.method in SAFE_METHODS:
+            return True
+        if request.user.is_superuser:
+            return True
+        return hasattr(request.user, 'profile') and request.user.profile.role in ('professor', 'admin')
+
 
 class CategoryViewSet(viewsets.ModelViewSet):
     queryset = Category.objects.all()
@@ -16,7 +28,7 @@ class CategoryViewSet(viewsets.ModelViewSet):
 class BookViewSet(viewsets.ModelViewSet):
     queryset = Book.objects.select_related('category').all()
     serializer_class = BookSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsProfessorOrAdminOrReadOnly]
     parser_classes = [MultiPartParser, FormParser]
 
     def perform_create(self, serializer):

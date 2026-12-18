@@ -6,7 +6,9 @@ from .models import Category, Book
 
 class BooksAndFavoritesTests(APITestCase):
     def setUp(self):
-        self.user = User.objects.create_user(username='aluno1', password='Password123!')
+        self.user = User.objects.create_user(username='prof1', password='Password123!')
+        self.user.profile.role = 'professor'
+        self.user.profile.save()
         self.client.force_authenticate(user=self.user)
         self.category = Category.objects.create(name='Tecnologia', description='Livros de TI')
 
@@ -71,3 +73,16 @@ class BooksAndFavoritesTests(APITestCase):
         fav_id = add_res.data['id']
         del_res = self.client.delete(f'/api/favorites/{fav_id}/')
         self.assertEqual(del_res.status_code, status.HTTP_204_NO_CONTENT)
+
+    def test_aluno_cannot_upload_book(self):
+        aluno = User.objects.create_user(username='aluno2', password='Password123!')
+        self.client.force_authenticate(user=aluno)
+        pdf = SimpleUploadedFile('aluno.pdf', b'%PDF-1.4 content', content_type='application/pdf')
+        res = self.client.post('/api/books/', {
+            'title': 'Teste Aluno',
+            'author': 'Autor',
+            'isbn': '9780132350884',
+            'category': self.category.id,
+            'pdf_file': pdf
+        }, format='multipart')
+        self.assertEqual(res.status_code, status.HTTP_403_FORBIDDEN)

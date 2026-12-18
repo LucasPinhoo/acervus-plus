@@ -13,7 +13,12 @@
     </div>
 
     <div class="form-group">
-      <label for="password">Senha</label>
+      <label for="matricula">Matrícula Institucional (opcional)</label>
+      <input type="text" id="matricula" name="matricula" [(ngModel)]="userData.matricula">
+    </div>
+
+    <div class="form-group">
+      <label for="password">Senha (mín. 8 caracteres, maiúscula, minúscula, número e símbolo)</label>
       <input type="password" id="password" name="password" [(ngModel)]="userData.password" required>
     </div>
 

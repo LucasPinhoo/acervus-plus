@@ -14,10 +14,22 @@ class BookSerializer(serializers.ModelSerializer):
     class Meta:
         model = Book
         fields = [
-            'id', 'title', 'author', 'isbn', 'category', 'category_name',
-            'publication_year', 'pdf_file', 'uploaded_by', 'created_at'
+            'id', 'title', 'author', 'publisher', 'synopsis', 'isbn',
+            'category', 'category_name', 'publication_year', 'pdf_file',
+            'uploaded_by', 'created_at'
         ]
         read_only_fields = ['uploaded_by', 'created_at']
+
+    def validate(self, attrs):
+        title = attrs.get('title', getattr(self.instance, 'title', None))
+        author = attrs.get('author', getattr(self.instance, 'author', None))
+        if title and author:
+            qs = Book.objects.filter(title__iexact=title.strip(), author__iexact=author.strip())
+            if self.instance:
+                qs = qs.exclude(pk=self.instance.pk)
+            if qs.exists():
+                raise serializers.ValidationError("Já existe um livro cadastrado com este título e autor.")
+        return attrs
 
     def validate_isbn(self, value):
         cleaned = re.sub(r'[-\s]', '', value).upper()

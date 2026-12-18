@@ -16,6 +16,8 @@ export class Books implements OnInit {
 
   title = '';
   author = '';
+  publisher = '';
+  synopsis = '';
   isbn = '';
   categoryId: number | null = null;
   publicationYear: number | null = null;
@@ -92,6 +94,12 @@ export class Books implements OnInit {
     const formData = new FormData();
     formData.append('title', this.title);
     formData.append('author', this.author);
+    if (this.publisher.trim()) {
+      formData.append('publisher', this.publisher);
+    }
+    if (this.synopsis.trim()) {
+      formData.append('synopsis', this.synopsis);
+    }
     formData.append('isbn', this.isbn);
     formData.append('category', String(this.categoryId));
     if (this.publicationYear) {
@@ -104,6 +112,8 @@ export class Books implements OnInit {
         this.message = 'Livro cadastrado com sucesso!';
         this.title = '';
         this.author = '';
+        this.publisher = '';
+        this.synopsis = '';
         this.isbn = '';
         this.categoryId = null;
         this.publicationYear = null;
@@ -112,10 +122,14 @@ export class Books implements OnInit {
         this.carregarLivros();
       },
       error: (err) => {
-        if (err.error?.isbn) {
+        if (err.status === 403) {
+          this.errorMessage = 'Apenas professores e administradores podem cadastrar livros.';
+        } else if (err.error?.isbn) {
           this.errorMessage = err.error.isbn[0];
         } else if (err.error?.pdf_file) {
           this.errorMessage = err.error.pdf_file[0];
+        } else if (err.error?.non_field_errors) {
+          this.errorMessage = err.error.non_field_errors[0];
         } else {
           this.errorMessage = 'Erro ao cadastrar livro. Verifique os dados.';
         }

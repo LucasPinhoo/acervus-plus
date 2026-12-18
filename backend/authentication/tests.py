@@ -12,8 +12,18 @@ class AuthenticationTests(APITestCase):
         self.user_data = {
             'username': 'testeuser',
             'email': 'teste@exemplo.com',
-            'password': 'Password123!'
+            'password': 'Password123!',
+            'matricula': '2026001'
         }
+
+    def test_weak_password_rejected(self):
+        weak_data = {
+            'username': 'fraco',
+            'email': 'fraco@exemplo.com',
+            'password': '123'
+        }
+        res = self.client.post(self.register_url, weak_data, format='json')
+        self.assertEqual(res.status_code, status.HTTP_400_BAD_REQUEST)
 
     def test_register_and_login(self):
         res = self.client.post(self.register_url, self.user_data, format='json')

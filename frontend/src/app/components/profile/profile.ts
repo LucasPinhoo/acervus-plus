@@ -42,7 +42,8 @@ export class Profile implements OnInit {
     this.authService.updateProfile({
       email: this.user.email,
       first_name: this.user.first_name,
-      last_name: this.user.last_name
+      last_name: this.user.last_name,
+      matricula: this.user.matricula
     }).subscribe({
       next: () => {
         this.message = 'Dados atualizados com sucesso!';

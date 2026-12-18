@@ -61,12 +61,18 @@
         <span class="category-tag">{{ book.category_name || 'Sem categoria' }}</span>
         <h3>{{ book.title }}</h3>
         <p class="author">{{ book.author }}</p>
+        @if (book.publisher) {
+          <p class="meta">Editora: {{ book.publisher }}</p>
+        }
         <p class="meta">
           @if (book.publication_year) {
           <span>Ano: {{ book.publication_year }}</span> ·
           }
           <span>ISBN: {{ book.isbn }}</span>
         </p>
+        @if (book.synopsis) {
+          <p class="meta" style="margin-top: 6px;">{{ book.synopsis }}</p>
+        }
       </div>
       <div class="card-footer">
         @if (book.pdf_file) {
